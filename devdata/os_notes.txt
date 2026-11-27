@@ -1,0 +1,3 @@
+This is a fake text file for testing.
+It contains some notes about operating systems.
+These are OS notes for development and testing only.

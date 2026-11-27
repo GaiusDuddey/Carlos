@@ -1,0 +1,50 @@
+# Carlos v2 — default configuration
+# This file is the reference config shipped with the app.
+# Copy to config.toml and edit to taste.  Values here are overridden by config.toml.
+
+[models]
+# Primary agent model — does planning, tool calls, and verification.
+primary = "qwen2.5:7b"
+# Backup model — used when the primary times out, OOMs, or fails repeatedly.
+# Also used for the router (request classification) and the verify step.
+backup  = "qwen2.5:1.5b"
+# Router / fast-path model — classifies requests and runs the verify step.
+router  = "qwen2.5:1.5b"
+
+[ollama]
+host    = "http://127.0.0.1:11434"
+# Seconds before an idle model is unloaded from memory.
+keep_alive = "5m"
+# Context window size (tokens).  Keep modest to save RAM on 16 GB machines.
+num_ctx = 4096
+
+[agent]
+# Maximum planning steps per task before the agent gives up.
+step_cap     = 8
+# Absolute maximum (cannot be raised by config.toml).
+step_hard_max = 15
+# Maximum total tokens the agent may consume in one task.
+token_budget  = 8192
+# Whether the verify (critic) step runs after each tool call.
+verify_enabled = true
+
+[security]
+# Folders the assistant is allowed to read.  Empty on first launch.
+allowed_folders = []
+# Patterns always denied even inside allowed folders.
+denied_patterns = [
+    ".ssh", ".gnupg", ".env*",
+    "AppData", "Application Data",
+    "*.pem", "*.key", "id_rsa*", "*.kdbx",
+]
+# Maximum bytes per single file read.
+max_read_bytes  = 1_048_576  # 1 MB
+# Maximum decompressed size for archive-based formats (zip bomb protection).
+max_decompress_bytes = 52_428_800  # 50 MB
+
+[hardware]
+# Target machine profile — filled by Part 0 benchmarks.
+ram_gb = 16
+cpu    = "Intel Core i7-1360P"
+gpu    = "none"  # integrated Iris Xe only
+tier   = "16gb-no-gpu"  # 8gb-no-gpu | 16gb-no-gpu | gpu-8gb

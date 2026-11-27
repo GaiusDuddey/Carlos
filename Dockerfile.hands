@@ -1,0 +1,23 @@
+FROM python:3.12-slim
+
+# No network access at runtime (enforced by --network none flag),
+# but we install deps at build time.
+RUN pip install --no-cache-dir pydantic>=2.5
+
+# Copy the source code.
+COPY src/ /app/src/
+COPY pyproject.toml /app/
+
+WORKDIR /app
+
+# Install the carlos package.
+RUN pip install --no-cache-dir -e .
+
+# Create the mount points that Docker expects.
+RUN mkdir -p /mnt/ro /work /data
+
+# Run the Hands server as a non-root user for defense-in-depth.
+RUN useradd --create-home --shell /bin/false carlos
+USER carlos
+
+ENTRYPOINT ["python", "-m", "carlos.hands.server"]
